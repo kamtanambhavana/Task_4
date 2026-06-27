@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEURAL-LINK // Hand Gesture Recognition AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #070913;
+            --panel-bg: rgba(13, 17, 33, 0.7);
+            --panel-border: rgba(0, 242, 254, 0.15);
+            --primary-neon: #00f2fe;
+            --secondary-neon: #ff007f;
+            --accent-green: #39ff14;
+            --text-main: #e2e8f0;
+            --text-muted: #64748b;
+            --glow-shadow: 0 0 15px rgba(0, 242, 254, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(0, 242, 254, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(255, 0, 127, 0.08) 0px, transparent 50%),
+                linear-gradient(rgba(18, 24, 48, 0.4) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(18, 24, 48, 0.4) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- Scrollbar --- */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 242, 254, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-neon);
+        }
+
+        /* --- Auth Section --- */
+        #auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            width: 100%;
+            padding: 2rem;
+            z-index: 10;
+        }
+
+        .auth-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 20px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 480px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 242, 254, 0.05);
+            position: relative;
+            overflow: hidden;
+            animation: borderGlow 6s infinite alternate;
+        }
+
+        @keyframes borderGlow {
+            0% { border-color: rgba(0, 242, 254, 0.2); }
+            100% { border-color: rgba(255, 0, 127, 0.3); }
+        }
+
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, var(--primary-neon), var(--secondary-neon));
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .auth-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--primary-neon), var(--secondary-neon));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
+        }
+
+        .auth-subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--primary-neon);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            color: #fff;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-neon);
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.2), inset 0 0 5px rgba(0, 242, 254, 0.1);
+        }
+
+        .auth-btn {
+            width: 100%;
+            background: linear-gradient(95deg, var(--primary-neon), var(--secondary-neon));
+            color: #fff;
+            border: none;
+            padding: 1rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+            margin-top: 1rem;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(255, 0, 127, 0.4);
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .auth-switch span {
+            color: var(--primary-neon);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .auth-switch span:hover {
+            text-decoration: underline;
+        }
+
+        /* --- Main Layout (Post Auth) --- */
+        #app-container {
+            display: none;
+            width: 100%;
+            max-width: 1400px;
+            min-height: 100vh;
+            padding: 1.5rem;
+            flex-direction: column;
+        }
+
+        /* --- Header / Topbar --- */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            padding: 1rem 2rem;
+            border-radius: 16px;
+            backdrop-filter: blur(15px);
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary-neon), var(--secondary-neon));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-family: 'Orbitron', sans-serif;
+            color: #fff;
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
+        }
+
+        .brand-name {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, var(--primary-neon), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.3rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-tab {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.6rem 1.2rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-tab:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-tab.active {
+            color: var(--bg-dark);
+            background: var(--primary-neon);
+            box-shadow: 0 0 12px rgba(0, 242, 254, 0.4);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--accent-green);
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        .logout-btn {
+            background: rgba(255, 0, 127, 0.1);
+            border: 1px solid rgba(255, 0, 127, 0.3);
+            color: var(--secondary-neon);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .logout-btn:hover {
+            background: var(--secondary-neon);
+            color: #fff;
+            box-shadow: 0 0 10px rgba(255, 0, 127, 0.4);
+        }
+
+        /* --- Dashboard Workspace Panels --- */
+        .tab-content {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: grid;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 1. NEURAL ARENA PANEL --- */
+        .arena-grid {
+            grid-template-columns: 1.3fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .arena-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cyber-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .panel-header-badge {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.8rem;
+        }
+
+        .panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .camera-viewport {
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #04060b;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        #feed-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        .scanner-bar {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, transparent, var(--primary-neon), transparent);
+            box-shadow: 0 0 15px var(--primary-neon);
+            animation: scanLoop 4s linear infinite;
+            display: none;
+        }
+
+        @keyframes scanLoop {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+
+        .hud-overlay {
+            position: absolute;
+            bottom: 1rem; left: 1rem; right: 1rem;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .hud-stat {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--primary-neon);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            color: var(--primary-neon);
+            text-transform: uppercase;
+        }
+
+        .arena-controls {
+            margin-top: 1.2rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(0, 242, 254, 0.05));
+            border: 1px solid var(--primary-neon);
+            color: var(--primary-neon);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background: var(--primary-neon);
+            color: var(--bg-dark);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .btn-magenta {
+            border-color: var(--secondary-neon);
+            color: var(--secondary-neon);
+            background: linear-gradient(135deg, rgba(255, 0, 127, 0.2), rgba(255, 0, 127, 0.05));
+        }
+
+        .btn-magenta:hover {
+            background: var(--secondary-neon);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.5);
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(255, 0, 127, 0.15);
+            border: 1px solid rgba(255, 0, 127, 0.3);
+            color: var(--secondary-neon);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-pill.active {
+            background: rgba(57, 255, 20, 0.15);
+            border-color: rgba(57, 255, 20, 0.3);
+            color: var(--accent-green);
+        }
+
+        .status-pill-dot {
+            width: 6px; height: 6px;
+            background: currentColor;
+            border-radius: 50%;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        /* --- Inference Details --- */
+        .inference-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .prediction-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prediction-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 3px; height: 100%;
+            background: var(--primary-neon);
+        }
+
+        .prediction-header {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .predicted-gesture {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            line-height: 1.2;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .confidence-label-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .confidence-gauge-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .confidence-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-neon), var(--accent-green));
+            transition: width 0.2s ease;
+            box-shadow: 0 0 8px rgba(0, 242, 254, 0.5);
+        }
+
+        /* Debug view container */
+        .debug-view-card {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .debug-placeholder {
+            width: 100%;
+            height: 180px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .debug-image-view {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+            display: none;
+            border: 1px solid var(--panel-border);
+        }
+
+        /* --- 2. GESTURE SANDBOX PANEL --- */
+        .sandbox-grid {
+            grid-template-columns: 1fr 340px;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .sandbox-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .canvas-area {
+            position: relative;
+            background: #020306;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--panel-border);
+            aspect-ratio: 16/10;
+        }
+
+        #sandbox-canvas {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+
+        .canvas-overlay-ui {
+            position: absolute;
+            top: 1rem; left: 1rem; right: 1rem;
+            pointer-events: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .canvas-badge {
+            background: rgba(7, 9, 19, 0.85);
+            border: 1px solid var(--panel-border);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--primary-neon);
+            text-transform: uppercase;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .sandbox-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sandbox-tool-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.2rem;
+        }
+
+        .tool-title {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 0.8rem;
+            font-weight: 700;
+        }
+
+        .tool-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .color-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .color-dot.active {
+            border-color: #fff;
+            transform: scale(1.15);
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .tool-btn {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 0.6rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .tool-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .tool-btn.active {
+            background: var(--primary-neon);
+            color: var(--bg-dark);
+            border-color: var(--primary-neon);
+        }
+
+        .control-bindings {
+            list-style: none;
+            font-size: 0.85rem;
+        }
+
+        .control-bindings li {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .control-bindings li:last-child {
+            border-bottom: none;
+        }
+
+        .gesture-pill {
+            background: rgba(0, 242, 254, 0.1);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            color: var(--primary-neon);
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* --- 3. ANALYTICS PANEL --- */
+        .analytics-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .graph-card {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1.2rem;
+            text-align: center;
+        }
+
+        .graph-card img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-top: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .insights-list {
+            margin-top: 1rem;
+            list-style-type: none;
+        }
+
+        .insights-list li {
+            position: relative;
+            padding-left: 1.2rem;
+            margin-bottom: 0.8rem;
+            font-size: 0.9rem;
+            color: #94a3b8;
+            text-align: left;
+        }
+
+        .insights-list li::before {
+            content: '⚡';
+            position: absolute;
+            left: 0;
+            color: var(--primary-neon);
+        }
+
+        /* --- 4. GESTURE CATALOG PANEL --- */
+        .catalog-grid {
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .catalog-card {
+            background: rgba(13, 17, 33, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .catalog-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-neon);
+            background: rgba(13, 17, 33, 0.8);
+            box-shadow: 0 10px 25px rgba(0, 242, 254, 0.1);
+        }
+
+        .catalog-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 50%; width: 0%; height: 2px;
+            background: var(--primary-neon);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .catalog-card:hover::after {
+            width: 60%;
+        }
+
+        .catalog-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.8rem;
+            filter: drop-shadow(0 0 8px rgba(255,255,255,0.2));
+        }
+
+        .catalog-name {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            text-transform: capitalize;
+        }
+
+        .catalog-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* --- 5. SYSTEM INFO --- */
+        .specs-grid {
+            grid-template-columns: 1.2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .specs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .spec-table-container {
+            overflow-x: auto;
+        }
+
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        .spec-table th, .spec-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .spec-table th {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--primary-neon);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .spec-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- ================== AUTHENTICATION SECTION ================== -->
+    <div id="auth-container">
+        <div class="auth-card" id="signin-view">
+            <div class="auth-header">
+                <div class="auth-logo">NEURAL-LINK</div>
+                <div class="auth-subtitle">Neural Gesture System Control</div>
+            </div>
+            
+            <div id="login-error" style="color: var(--secondary-neon); font-size: 0.9rem; text-align: center; margin-bottom: 1rem; display: none; font-weight: 600;"></div>
+            
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">System Operator Code (Username)</label>
+                    <input type="text" id="login-username" class="form-input" required placeholder="e.g. USER-07">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Decryption Passcode (Password)</label>
+                    <input type="password" id="login-password" class="form-input" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="auth-btn">Initialize Connection</button>
+            </form>
+            
+            <div class="auth-switch">
+                New operator? <span onclick="switchAuthView('signup-view')">Register Credentials</span>
+            </div>
+        </div>
+
+        <div class="auth-card" id="signup-view" style="display: none;">
+            <div class="auth-header">
+                <div class="auth-logo">NEURAL-LINK</div>
+                <div class="auth-subtitle">New Operator Enrollment</div>
+            </div>
+
+            <div id="signup-error" style="color: var(--secondary-neon); font-size: 0.9rem; text-align: center; margin-bottom: 1rem; display: none; font-weight: 600;"></div>
+            <div id="signup-success" style="color: var(--accent-green); font-size: 0.9rem; text-align: center; margin-bottom: 1rem; display: none; font-weight: 600;"></div>
+
+            <form id="signup-form" onsubmit="handleSignup(event)">
+                <div class="form-group">
+                    <label class="form-label">Operator Code (Username)</label>
+                    <input type="text" id="signup-username" class="form-input" required placeholder="e.g. USER-07">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Access Path</label>
+                    <input type="email" id="signup-email" class="form-input" required placeholder="operator@domain.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Access Passcode</label>
+                    <input type="password" id="signup-password" class="form-input" required placeholder="Min 6 characters">
+                </div>
+                <button type="submit" class="auth-btn">Enroll Operator</button>
+            </form>
+
+            <div class="auth-switch">
+                Registered operator? <span onclick="switchAuthView('signin-view')">Decrypt Connection</span>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================== APP CONTAINER (POST AUTHENTICATION) ================== -->
+    <div id="app-container">
+        
+        <!-- Header / Navigation -->
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-logo-icon">N</div>
+                <div class="brand-name">NEURAL-LINK</div>
+            </div>
+
+            <nav class="nav-tabs">
+                <button class="nav-tab active" onclick="switchTab('arena-tab')">
+                    🎥 Neural Arena
+                </button>
+                <button class="nav-tab" onclick="switchTab('sandbox-tab')">
+                    🎨 Gesture Sandbox
+                </button>
+                <button class="nav-tab" onclick="switchTab('analytics-tab')">
+                    📊 Analytics
+                </button>
+                <button class="nav-tab" onclick="switchTab('catalog-tab')">
+                    📂 Catalog
+                </button>
+                <button class="nav-tab" onclick="switchTab('specs-tab')">
+                    🛠️ Specs
+                </button>
+            </nav>
+
+            <div class="user-profile">
+                <div class="user-info">
+                    <div class="user-name" id="display-username">USER-00</div>
+                    <div class="user-role">System Operator</div>
+                </div>
+                <button class="logout-btn" onclick="handleLogout()">Term. Connect</button>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Panels -->
+
+        <!-- 1. NEURAL ARENA PANEL -->
+        <main class="tab-content active arena-grid" id="arena-tab">
+            <div class="cyber-panel">
+                <div class="panel-header-badge">
+                    <div class="panel-title">
+                        🛰️ Webcam Scanner Node
+                    </div>
+                    <div id="camera-badge" class="status-pill">
+                        <div class="status-pill-dot"></div>
+                        <span>Offline</span>
+                    </div>
+                </div>
+
+                <div class="camera-viewport">
+                    <video id="feed-video" autoplay playsinline></video>
+                    <canvas id="feed-canvas" style="display:none;"></canvas>
+                    <div class="scanner-bar" id="scanner-line"></div>
+                    <div class="hud-overlay">
+                        <div class="hud-stat">REFRESH: 4Hz</div>
+                        <div class="hud-stat" id="fps-counter">SCANNER STABLE</div>
+                    </div>
+                </div>
+
+                <div class="arena-controls">
+                    <button class="btn" id="toggle-camera-btn" onclick="toggleWebcam()">
+                        <span class="btn-icon">▶</span> Run Scanner
+                    </button>
+                    <button class="btn btn-magenta" onclick="document.getElementById('file-input').click()">
+                        <span>📂</span> Upload Matrix Frame
+                    </button>
+                    <input type="file" id="file-input" style="display: none;" accept="image/*" onchange="handleFileUpload(event)">
+                </div>
+            </div>
+
+            <div class="inference-panel">
+                <!-- Live Prediction Card -->
+                <div class="prediction-box">
+                    <div class="prediction-header">Core Net Inference</div>
+                    <div class="predicted-gesture" id="predicted-name">No Signal</div>
+                    
+                    <div class="confidence-label-row">
+                        <span>Signal Confidence</span>
+                        <span id="confidence-pct">0%</span>
+                    </div>
+                    <div class="confidence-gauge-bar">
+                        <div class="confidence-fill" id="confidence-fill-bar"></div>
+                    </div>
+                </div>
+
+                <!-- Neural Net Vision / Debug view -->
+                <div class="cyber-panel debug-view-card">
+                    <div class="panel-header-badge">
+                        <div class="panel-title">🔬 Simulated IR Mask (What CNN Sees)</div>
+                    </div>
+                    <div class="debug-placeholder" id="debug-placeholder-view">
+                        <span style="font-size: 1.8rem;">🔌</span>
+                        <span>Awaiting input frame for binary segmentation...</span>
+                    </div>
+                    <img id="debug-view-img" class="debug-image-view" alt="Simulated IR View">
+                </div>
+            </div>
+        </main>
+
+
+        <!-- 2. GESTURE SANDBOX PANEL -->
+        <main class="tab-content sandbox-grid" id="sandbox-tab">
+            <div class="cyber-panel">
+                <div class="panel-header-badge">
+                    <div class="panel-title">🎨 Gesture Interactive Workspace</div>
+                    <div class="canvas-badge" id="sandbox-active-tool">Tool: Pointer</div>
+                </div>
+                <div class="canvas-area">
+                    <canvas id="sandbox-canvas"></canvas>
+                    <div class="canvas-overlay-ui">
+                        <div class="canvas-badge" id="sandbox-gesture-badge">Active Gesture: None</div>
+                        <button class="btn btn-magenta" style="padding: 0.4rem 0.8rem; font-size: 0.75rem;" onclick="clearCanvas()">Clear Grid</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sandbox-sidebar">
+                <div class="cyber-panel">
+                    <div class="panel-title" style="margin-bottom: 0.8rem;">🎯 Neural Control Bindings</div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                        Perform hand gestures in front of the camera to change tools in real-time, then use your mouse to interact!
+                    </p>
+                    <ul class="control-bindings">
+                        <li>
+                            <span>Draw Line / Paint</span>
+                            <span class="gesture-pill">06_index / 02_l</span>
+                        </li>
+                        <li>
+                            <span>Eraser Mode</span>
+                            <span class="gesture-pill">01_palm / 08_palm_moved</span>
+                        </li>
+                        <li>
+                            <span>Brush Size (Large)</span>
+                            <span class="gesture-pill">03_fist</span>
+                        </li>
+                        <li>
+                            <span>Clear Drawing Area</span>
+                            <span class="gesture-pill">05_thumb</span>
+                        </li>
+                        <li>
+                            <span>Change Paint Color</span>
+                            <span class="gesture-pill">07_ok / 09_c</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="cyber-panel">
+                    <div class="tool-title">Palette Matrix</div>
+                    <div class="tool-row" id="color-palette">
+                        <div class="color-dot active" style="background-color: #00f2fe; color: #00f2fe;" onclick="changeBrushColor('#00f2fe', this)"></div>
+                        <div class="color-dot" style="background-color: #ff007f; color: #ff007f;" onclick="changeBrushColor('#ff007f', this)"></div>
+                        <div class="color-dot" style="background-color: #39ff14; color: #39ff14;" onclick="changeBrushColor('#39ff14', this)"></div>
+                        <div class="color-dot" style="background-color: #ffff00; color: #ffff00;" onclick="changeBrushColor('#ffff00', this)"></div>
+                        <div class="color-dot" style="background-color: #a855f7; color: #a855f7;" onclick="changeBrushColor('#a855f7', this)"></div>
+                        <div class="color-dot" style="background-color: #ffffff; color: #ffffff;" onclick="changeBrushColor('#ffffff', this)"></div>
+                    </div>
+
+                    <div class="tool-title">Brush Dimensions</div>
+                    <div class="tool-row">
+                        <button class="tool-btn active" id="brush-size-small" onclick="changeBrushSize(4, this)">Small</button>
+                        <button class="tool-btn" id="brush-size-medium" onclick="changeBrushSize(12, this)">Medium</button>
+                        <button class="tool-btn" id="brush-size-large" onclick="changeBrushSize(24, this)">Large</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+
+        <!-- 3. ANALYTICS PANEL -->
+        <main class="tab-content analytics-grid" id="analytics-tab">
+            <div class="cyber-panel">
+                <div class="panel-header-badge">
+                    <div class="panel-title">📈 Neural Accuracy Matrix</div>
+                </div>
+                <div class="graph-card">
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">
+                        Convergence rate across training epochs. The model leverages data augmentation to enhance generalization.
+                    </p>
+                    <img src="/static/training_accuracy.png" alt="Training Accuracy Curve" onerror="this.src='/static/training_graphs.png'">
+                </div>
+                <ul class="insights-list">
+                    <li>Optimal training validation hit rate at Epoch 8 (approx 98.4%).</li>
+                    <li>Model uses batch normalization to scale input gradient tensors.</li>
+                </ul>
+            </div>
+
+            <div class="cyber-panel">
+                <div class="panel-header-badge">
+                    <div class="panel-title">📉 Entropy Loss Matrix</div>
+                </div>
+                <div class="graph-card">
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">
+                        Sparse Categorical Cross-Entropy Loss minimization trend. Low training loss signals high certainty.
+                    </p>
+                    <img src="/static/training_loss.png" alt="Training Loss Curve" onerror="this.style.display='none'">
+                </div>
+                <ul class="insights-list">
+                    <li>Minimal validation divergence observed.</li>
+                    <li>Dropout configuration of 0.5 effectively manages network over-parameterization.</li>
+                </ul>
+            </div>
+        </main>
+
+
+        <!-- 4. GESTURE CATALOG PANEL -->
+        <main class="tab-content catalog-grid" id="catalog-tab">
+            <!-- 10 Gesture Cards -->
+            <div class="catalog-card">
+                <div class="catalog-icon">🖐️</div>
+                <div class="catalog-name">01_palm</div>
+                <div class="catalog-desc">Full open palm gesture. Maps to the Eraser Tool in the interactive sandbox canvas.</div>
+            </div>
+            <div class="catalog-card">
+                <div class="catalog-icon">👆</div>
+                <div class="catalog-name">02_l</div>
+                <div class="catalog-desc">L-shape hand extension. Can be used for pointing and selecting canvas paint brushes.</div>
+            </div>
+            <div class="catalog-card">
+                <div class="catalog-icon">✊</div>
+                <div class="catalog-name">03_fist</div>
+                <div class="catalog-desc">Tight closed fist. Sets brush tool size to maximum (Large) in the sandbox workspace.</div>
+            </div>
+            <div class="catalog-card">
+                <div class="catalog-icon">🤛</div>
+                <div class="catalog-name">04_fist_moved</div>
+                <div class="catalog-desc">Horizontal tracking fist movement. Used for horizontal navigation or sliding UI triggers.</div>
+            </div>
+            <div class="catalog-card">
+                <div class="catalog-icon">👍</div>
+                <div class="catalog-name">05_thumb</div>
+                <div class="catalog-desc">Thumbs-up confirmation signal. Instantly wipes/clears the entire sandbox canvas grid.</div>
+            </div>
+            <div class="catalog-card">
+                <div class="catalog-icon">☝️</div>
+                <div class="catalog-name">06_index</div>
+                <div class="catalog-desc">Single extended index finger. Default Draw mode pointer for canvas sketching.</div>
+            </div>
+            <div class="catalog-card">
+                <div class="catalog-icon">👌</div>
+                <div class="catalog-name">07_ok</div>
+                <div class="catalog-desc">Precision circular thumb-index pinch. Cycles selected canvas color to the next index.</div>
+            </div>
+            <div class="catalog-card">
+                <div class="catalog-icon">👋</div>
+                <div class="catalog-name">08_palm_moved</div>
+                <div class="catalog-desc">Waving hand gesture. Secondary trigger for clearing background and system activation.</div>
+            </div>
+            <div class="catalog-card">
+                <div class="catalog-icon">🫴</div>
+                <div class="catalog-name">09_c</div>
+                <div class="catalog-desc">Curved fingers cupping. Multi-functional modifier used to trigger color swaps.</div>
+            </div>
+            <div class="catalog-card">
+                <div class="catalog-icon">👇</div>
+                <div class="catalog-name">10_down</div>
+                <div class="catalog-desc">Extended pointer finger pointing down. Triggers down navigation or scrolls canvas tools.</div>
+            </div>
+        </main>
+
+
+        <!-- 5. SYSTEM SPECS PANEL -->
+        <main class="tab-content specs-tab" id="specs-tab">
+            <div class="cyber-panel">
+                <div class="panel-header-badge">
+                    <div class="panel-title">🛠️ Model Architecture & Hyperparameters</div>
+                </div>
+
+                <div class="spec-table-container">
+                    <table class="spec-table">
+                        <thead>
+                            <tr>
+                                <th>Layer Name</th>
+                                <th>Type</th>
+                                <th>Shape Output</th>
+                                <th>Parameters Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>augment_flip</td>
+                                <td>RandomFlip (DataAugment)</td>
+                                <td>(None, 150, 150, 3)</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>conv2d_1</td>
+                                <td>Conv2D (32 filters, 3x3 kernel, ReLU)</td>
+                                <td>(None, 148, 148, 32)</td>
+                                <td>896</td>
+                            </tr>
+                            <tr>
+                                <td>max_pooling2d_1</td>
+                                <td>MaxPooling2D (2x2 pool)</td>
+                                <td>(None, 74, 74, 32)</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>conv2d_2</td>
+                                <td>Conv2D (64 filters, 3x3 kernel, ReLU)</td>
+                                <td>(None, 72, 72, 64)</td>
+                                <td>18,496</td>
+                            </tr>
+                            <tr>
+                                <td>max_pooling2d_2</td>
+                                <td>MaxPooling2D (2x2 pool)</td>
+                                <td>(None, 36, 36, 64)</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>conv2d_3</td>
+                                <td>Conv2D (128 filters, 3x3 kernel, ReLU)</td>
+                                <td>(None, 34, 34, 128)</td>
+                                <td>73,856</td>
+                            </tr>
+                            <tr>
+                                <td>max_pooling2d_3</td>
+                                <td>MaxPooling2D (2x2 pool)</td>
+                                <td>(None, 17, 17, 128)</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>flatten</td>
+                                <td>Flatten Tensor</td>
+                                <td>(None, 36992)</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>dense_1</td>
+                                <td>Dense Fully-Connected (512 units, ReLU)</td>
+                                <td>(None, 512)</td>
+                                <td>18,940,416</td>
+                            </tr>
+                            <tr>
+                                <td>dropout</td>
+                                <td>Dropout Layer (Rate = 0.5)</td>
+                                <td>(None, 512)</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>dense_2 (output)</td>
+                                <td>Dense (10 units, Softmax Classification)</td>
+                                <td>(None, 10)</td>
+                                <td>5,130</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="margin-top: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div>
+                        <h4 style="color: var(--primary-neon); margin-bottom: 0.5rem; font-family: 'Orbitron'; font-size: 0.9rem;">Dataset Statistics</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">
+                            Trained on GT-UPM LeapGestRecog containing 20,000 frames. Split: 80% Training, 20% Validation.
+                            Original resolution: IR greyscale. App applies automated HSV skin threshold masking to convert standard RGB feeds to IR simulator inputs.
+                        </p>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--primary-neon); margin-bottom: 0.5rem; font-family: 'Orbitron'; font-size: 0.9rem;">Model Hyperparameters</h4>
+                        <ul style="font-size: 0.9rem; color: var(--text-muted); padding-left: 1.2rem; line-height: 1.5;">
+                            <li>Optimizer: Adam</li>
+                            <li>Loss Function: Sparse Categorical Cross-Entropy</li>
+                            <li>Batch Size: 32</li>
+                            <li>Epochs: 10</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- ================== SCRIPT INTEGRATION ================== -->
+    <script>
+        // Authentication state
+        let currentOperator = sessionStorage.getItem('operator');
+        if (currentOperator) {
+            initializeDashboard(currentOperator);
+        }
+
+        function switchAuthView(viewId) {
+            document.getElementById('signin-view').style.display = viewId === 'signin-view' ? 'block' : 'none';
+            document.getElementById('signup-view').style.display = viewId === 'signup-view' ? 'block' : 'none';
+            document.getElementById('login-error').style.display = 'none';
+            document.getElementById('signup-error').style.display = 'none';
+            document.getElementById('signup-success').style.display = 'none';
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            const errDiv = document.getElementById('login-error');
+
+            if (!username || !password) return;
+
+            // Retreive registered users
+            const users = JSON.parse(localStorage.getItem('users') || '{}');
+            
+            if (users[username] && users[username].password === password) {
+                sessionStorage.setItem('operator', username);
+                initializeDashboard(username);
+            } else {
+                errDiv.innerText = "ACCESS DENIED: Credentials mismatch.";
+                errDiv.style.display = 'block';
+            }
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const username = document.getElementById('signup-username').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value;
+            const errDiv = document.getElementById('signup-error');
+            const succDiv = document.getElementById('signup-success');
+
+            errDiv.style.display = 'none';
+            succDiv.style.display = 'none';
+
+            if (password.length < 6) {
+                errDiv.innerText = "SECURITY ALERT: Passcode must be min 6 chars.";
+                errDiv.style.display = 'block';
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '{}');
+            if (users[username]) {
+                errDiv.innerText = "CONFLICT: Operator ID already enrolled.";
+                errDiv.style.display = 'block';
+                return;
+            }
+
+            // Save credentials
+            users[username] = { email, password };
+            localStorage.setItem('users', JSON.stringify(users));
+
+            succDiv.innerText = "ENROLLMENT COMPLETED. Please sign in.";
+            succDiv.style.display = 'block';
+            
+            document.getElementById('signup-form').reset();
+            setTimeout(() => switchAuthView('signin-view'), 1500);
+        }
+
+        function initializeDashboard(username) {
+            document.getElementById('auth-container').style.display = 'none';
+            const appContainer = document.getElementById('app-container');
+            appContainer.style.display = 'flex';
+            document.getElementById('display-username').innerText = username;
+            
+            // Set up interactive Canvas
+            initCanvas();
+        }
+
+        function handleLogout() {
+            stopCamera();
+            sessionStorage.removeItem('operator');
+            document.getElementById('app-container').style.display = 'none';
+            document.getElementById('auth-container').style.display = 'flex';
+            switchAuthView('signin-view');
+        }
+
+        // Tab Swapper
+        function switchTab(tabId) {
+            const tabs = document.querySelectorAll('.nav-tab');
+            const panels = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => {
+                if (tab.innerText.toLowerCase().includes(tabId.split('-')[0])) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+
+            panels.forEach(panel => {
+                panel.classList.remove('active');
+                if (panel.id === tabId) {
+                    panel.classList.add('active');
+                    if (tabId === 'sandbox-tab') {
+                        // resize canvas properly when shown
+                        resizeCanvas();
+                    }
+                }
+            });
+        }
+
+
+        // ================== SCANNER WEBCAM INFRASTRUCTURE ==================
+        const video = document.getElementById('feed-video');
+        const feedCanvas = document.getElementById('feed-canvas');
+        const feedCtx = feedCanvas.getContext('2d');
+        const toggleCamBtn = document.getElementById('toggle-camera-btn');
+        const cameraBadge = document.getElementById('camera-badge');
+        const scannerLine = document.getElementById('scanner-line');
+        const predName = document.getElementById('predicted-name');
+        const confPct = document.getElementById('confidence-pct');
+        const confFill = document.getElementById('confidence-fill-bar');
+        const debugPlaceholder = document.getElementById('debug-placeholder-view');
+        const debugImg = document.getElementById('debug-view-img');
+        const fpsCounter = document.getElementById('fps-counter');
+
+        let webcamStream = null;
+        let streamInterval = null;
+        let isProcessingFrame = false;
+
+        async function toggleWebcam() {
+            if (webcamStream) {
+                stopCamera();
+            } else {
+                await startCamera();
+            }
+        }
+
+        async function startCamera() {
+            try {
+                webcamStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: { ideal: 640 }, height: { ideal: 480 } } 
+                });
+                video.srcObject = webcamStream;
+                toggleCamBtn.innerHTML = '<span class="btn-icon">■</span> Pause Scanner';
+                toggleCamBtn.classList.add('btn-magenta');
+                cameraBadge.classList.add('active');
+                cameraBadge.querySelector('span').innerText = 'Scanning';
+                scannerLine.style.display = 'block';
+
+                video.onloadeddata = () => {
+                    feedCanvas.width = video.videoWidth;
+                    feedCanvas.height = video.videoHeight;
+                    // Trigger capture loop every 250ms (4 FPS matches server capability best)
+                    streamInterval = setInterval(captureAndInference, 250);
+                };
+            } catch (err) {
+                console.error("Camera acquisition failed:", err);
+                alert("Decryption Node Error: Cannot initialize camera streaming.");
+            }
+        }
+
+        function stopCamera() {
+            if (webcamStream) {
+                webcamStream.getTracks().forEach(track => track.stop());
+                video.srcObject = null;
+                webcamStream = null;
+                clearInterval(streamInterval);
+                toggleCamBtn.innerHTML = '<span class="btn-icon">▶</span> Run Scanner';
+                toggleCamBtn.classList.remove('btn-magenta');
+                cameraBadge.classList.remove('active');
+                cameraBadge.querySelector('span').innerText = 'Offline';
+                scannerLine.style.display = 'none';
+                resetPredictionDisplay();
+            }
+        }
+
+        async function captureAndInference() {
+            if (isProcessingFrame || !webcamStream) return;
+            isProcessingFrame = true;
+
+            const startT = performance.now();
+
+            // Render camera frame on hidden processor canvas
+            feedCtx.drawImage(video, 0, 0, feedCanvas.width, feedCanvas.height);
+            const dataUrl = feedCanvas.toDataURL('image/jpeg', 0.85);
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: dataUrl })
+                });
+                const payload = await response.json();
+                
+                const endT = performance.now();
+                const latency = Math.round(endT - startT);
+                fpsCounter.innerText = `LATENCY: ${latency}ms`;
+
+                dispatchPrediction(payload);
+            } catch (err) {
+                console.error("Inference server communication broken:", err);
+            } finally {
+                isProcessingFrame = false;
+            }
+        }
+
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Stop active live camera to focus on uploaded file
+            stopCamera();
+
+            const form = new FormData();
+            form.append('file', file);
+
+            predName.innerText = "Analyzing...";
+
+            // Preview uploaded file inside standard canvas
+            const fileReader = new FileReader();
+            fileReader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    feedCanvas.width = img.width;
+                    feedCanvas.height = img.height;
+                    feedCtx.drawImage(img, 0, 0);
+                };
+                img.src = e.target.result;
+            };
+            fileReader.readAsDataURL(file);
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: form
+                });
+                const payload = await response.json();
+                dispatchPrediction(payload);
+            } catch (err) {
+                console.error("Upload prediction error:", err);
+                predName.innerText = "Error!";
+            }
+        }
+
+        // Global state for active gesture to sync with sandbox
+        let currentActiveGesture = "none";
+
+        function dispatchPrediction(data) {
+            if (data.error) return;
+
+            // Clean gesture label name
+            const label = data.gesture.replace(/^\d+_/, '').replace(/_/g, ' ');
+            predName.innerText = label;
+
+            currentActiveGesture = data.gesture;
+
+            // Sync Sandbox HUD
+            const activeGestureBdg = document.getElementById('sandbox-gesture-badge');
+            if (activeGestureBdg) {
+                activeGestureBdg.innerText = `Active Gesture: ${label.toUpperCase()}`;
+            }
+
+            // Sync Sandbox tool selection based on current gesture
+            updateSandboxToolFromGesture(data.gesture);
+
+            // Update percentage bar
+            const percent = Math.round(data.confidence * 100);
+            confPct.innerText = `${percent}%`;
+            confFill.style.width = `${percent}%`;
+
+            // Adjust bar gradient color based on strength
+            if (percent > 85) {
+                confFill.style.background = 'linear-gradient(90deg, var(--primary-neon), var(--accent-green))';
+            } else if (percent > 55) {
+                confFill.style.background = 'linear-gradient(90deg, #f59e0b, #fbbf24)';
+            } else {
+                confFill.style.background = 'linear-gradient(90deg, var(--secondary-neon), #ef4444)';
+            }
+
+            // Render IR simulated debug mask
+            if (data.debug_image) {
+                debugPlaceholder.style.display = 'none';
+                debugImg.style.display = 'block';
+                debugImg.src = data.debug_image;
+            }
+        }
+
+        function resetPredictionDisplay() {
+            predName.innerText = "No Signal";
+            confPct.innerText = "0%";
+            confFill.style.width = "0%";
+            debugImg.style.display = 'none';
+            debugPlaceholder.style.display = 'flex';
+            currentActiveGesture = "none";
+            
+            const activeGestureBdg = document.getElementById('sandbox-gesture-badge');
+            if (activeGestureBdg) {
+                activeGestureBdg.innerText = 'Active Gesture: None';
+            }
+        }
+
+
+        // ================== INTERACTIVE SANDBOX CANVAS ==================
+        let canvasElement = null;
+        let canvasContext = null;
+        let isDrawing = false;
+        let brushColor = '#00f2fe';
+        let brushSize = 4;
+        let activeTool = 'paint'; // 'paint', 'eraser'
+
+        function initCanvas() {
+            canvasElement = document.getElementById('sandbox-canvas');
+            canvasContext = canvasElement.getContext('2d');
+            
+            resizeCanvas();
+
+            // Mouse interaction events
+            canvasElement.addEventListener('mousedown', startSketch);
+            canvasElement.addEventListener('mousemove', drawSketch);
+            canvasElement.addEventListener('mouseup', stopSketch);
+            canvasElement.addEventListener('mouseout', stopSketch);
+
+            // Touch support
+            canvasElement.addEventListener('touchstart', (e) => {
+                const touch = e.touches[0];
+                const rect = canvasElement.getBoundingClientRect();
+                isDrawing = true;
+                canvasContext.beginPath();
+                canvasContext.moveTo(
+                    (touch.clientX - rect.left) * (canvasElement.width / rect.width),
+                    (touch.clientY - rect.top) * (canvasElement.height / rect.height)
+                );
+            });
+            canvasElement.addEventListener('touchmove', (e) => {
+                if (!isDrawing) return;
+                const touch = e.touches[0];
+                const rect = canvasElement.getBoundingClientRect();
+                
+                canvasContext.lineWidth = brushSize;
+                canvasContext.lineCap = 'round';
+                canvasContext.strokeStyle = activeTool === 'eraser' ? '#020306' : brushColor;
+                
+                canvasContext.lineTo(
+                    (touch.clientX - rect.left) * (canvasElement.width / rect.width),
+                    (touch.clientY - rect.top) * (canvasElement.height / rect.height)
+                );
+                canvasContext.stroke();
+            });
+            canvasElement.addEventListener('touchend', () => isDrawing = false);
+        }
+
+        function resizeCanvas() {
+            if (!canvasElement) return;
+            const container = canvasElement.parentElement;
+            
+            // Retain existing strokes before resizing
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvasElement.width;
+            tempCanvas.height = canvasElement.height;
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCtx.drawImage(canvasElement, 0, 0);
+
+            canvasElement.width = container.clientWidth;
+            canvasElement.height = container.clientHeight;
+
+            // Fill canvas with black background to match design
+            canvasContext.fillStyle = '#020306';
+            canvasContext.fillRect(0, 0, canvasElement.width, canvasElement.height);
+
+            // Redraw old content
+            canvasContext.drawImage(tempCanvas, 0, 0);
+        }
+
+        function startSketch(e) {
+            isDrawing = true;
+            canvasContext.beginPath();
+            const rect = canvasElement.getBoundingClientRect();
+            canvasContext.moveTo(
+                (e.clientX - rect.left) * (canvasElement.width / rect.width),
+                (e.clientY - rect.top) * (canvasElement.height / rect.height)
+            );
+        }
+
+        function drawSketch(e) {
+            if (!isDrawing) return;
+            const rect = canvasElement.getBoundingClientRect();
+            
+            canvasContext.lineWidth = brushSize;
+            canvasContext.lineCap = 'round';
+            canvasContext.strokeStyle = activeTool === 'eraser' ? '#020306' : brushColor;
+
+            canvasContext.lineTo(
+                (e.clientX - rect.left) * (canvasElement.width / rect.width),
+                (e.clientY - rect.top) * (canvasElement.height / rect.height)
+            );
+            canvasContext.stroke();
+        }
+
+        function stopSketch() {
+            isDrawing = false;
+        }
+
+        function clearCanvas() {
+            if (!canvasContext) return;
+            canvasContext.fillStyle = '#020306';
+            canvasContext.fillRect(0, 0, canvasElement.width, canvasElement.height);
+        }
+
+        function changeBrushColor(color, element) {
+            brushColor = color;
+            activeTool = 'paint';
+            
+            // Sync UI active indicators
+            document.querySelectorAll('.color-dot').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+
+            updateSandboxToolUI();
+        }
+
+        function changeBrushSize(size, element) {
+            brushSize = size;
+            document.querySelectorAll('.tool-btn').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        function updateSandboxToolUI() {
+            const toolBadge = document.getElementById('sandbox-active-tool');
+            if (activeTool === 'eraser') {
+                toolBadge.innerText = 'Tool: Eraser';
+            } else {
+                toolBadge.innerText = 'Tool: Brush';
+            }
+        }
+
+        // Automatic control from live neural-link predictions!
+        function updateSandboxToolFromGesture(gesture) {
+            if (gesture === '06_index' || gesture === '02_l') {
+                // Select Paint Brush Tool
+                activeTool = 'paint';
+                updateSandboxToolUI();
+            } else if (gesture === '01_palm' || gesture === '08_palm_moved') {
+                // Select Eraser Tool
+                activeTool = 'eraser';
+                updateSandboxToolUI();
+            } else if (gesture === '03_fist') {
+                // Force size to Large
+                changeBrushSize(24, document.getElementById('brush-size-large'));
+            } else if (gesture === '05_thumb') {
+                // Clear Canvas completely
+                clearCanvas();
+            } else if (gesture === '07_ok' || gesture === '09_c') {
+                // Cycle colors automatically
+                cycleColorPalette();
+            }
+        }
+
+        // Helper to cycle colors
+        let currentColorIdx = 0;
+        function cycleColorPalette() {
+            const colors = ['#00f2fe', '#ff007f', '#39ff14', '#ffff00', '#a855f7', '#ffffff'];
+            currentColorIdx = (currentColorIdx + 1) % colors.length;
+            const targetColor = colors[currentColorIdx];
+            
+            // Find active dot and click it
+            const dots = document.querySelectorAll('.color-dot');
+            dots.forEach(dot => {
+                if (dot.style.backgroundColor === hexToRgbStr(targetColor)) {
+                    changeBrushColor(targetColor, dot);
+                }
+            });
+        }
+
+        function hexToRgbStr(hex) {
+            // Helper to match element style checks
+            if (hex === '#00f2fe') return 'rgb(0, 242, 254)';
+            if (hex === '#ff007f') return 'rgb(255, 0, 127)';
+            if (hex === '#39ff14') return 'rgb(57, 255, 20)';
+            if (hex === '#ffff00') return 'rgb(255, 255, 0)';
+            if (hex === '#a855f7') return 'rgb(168, 85, 247)';
+            if (hex === '#ffffff') return 'rgb(255, 255, 255)';
+            return hex;
+        }
+
+        // Handle auto-resizing
+        window.addEventListener('resize', resizeCanvas);
+    </script>
+</body>
+</html>

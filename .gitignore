@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+
+# Large model and dataset files (too large for GitHub)
+static/gesture_model.h5
+leapGestRecog/
+
+# Byte-compiled files
+*.pyo
